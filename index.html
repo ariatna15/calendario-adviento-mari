@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para Mari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno, íntimo, un regalo hecho a mano
+   IDEA: una casita navideña: primero la puerta, luego un calendario de 24 puertas
+   PICTURE: la puerta roja con corona; después un mosaico de puertas que se abren de verdad
+   COLOUR and TYPE: verde pino / vino profundo, rojo navidad, crema, oro solo para el 24; Bricolage Grotesque 800 + Newsreader + Instrument Serif itálica
+   LAYOUT: una escena por pantalla; mosaico denso que ocupa todo el ancho */
+:root{color-scheme:dark;--sans:"Bricolage Grotesque",system-ui,sans-serif;--serif:Newsreader,Georgia,serif;--script:"Instrument Serif",Georgia,serif;--pine:#0f3b2c;--wine:#2a0b10;--red:#d8323a;--red2:#b5232b;--cream:#f6ece2;--ink:#fff7ef;--gold:#e8b84a;--muted:#e7cfc5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--wine);color:var(--ink);font:17px/1.55 var(--serif);overflow-x:clip}
+.dots{background-image:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.4px);background-size:22px 22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* ---------- Intro ---------- */
+#intro{position:fixed;inset:0;z-index:20;background-color:var(--pine);display:grid;place-items:center;text-align:center;padding:24px;transition:opacity .9s ease .9s,visibility 0s 1.8s}
+#intro.gone{opacity:0;visibility:hidden}
+.kicker{font:600 12px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0}
+.intro h1{font:800 clamp(32px,6vw,48px)/1.05 var(--sans);letter-spacing:-.02em;margin:8px 0 28px;text-wrap:balance}
+.door{position:relative;width:min(220px,56vw);aspect-ratio:3/4.2;margin:0 auto;border:0;padding:12px;background:var(--cream);border-radius:999px 999px 14px 14px;box-shadow:0 24px 50px rgba(0,0,0,.45);perspective:900px}
+.frame{position:absolute;inset:12px;border-radius:999px 999px 6px 6px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#fff3c4,#f3b545 55%,#c9801c)}
+.leaf{position:absolute;top:0;bottom:0;width:50%;background:var(--red);transition:transform 1.1s cubic-bezier(.6,.05,.3,1)}
+.leaf.l{left:0;transform-origin:left;border-right:2px solid var(--red2);background:linear-gradient(90deg,var(--red) 0 92%,var(--red2))}
+.leaf.r{right:0;transform-origin:right;background:linear-gradient(270deg,var(--red) 0 92%,var(--red2))}
+.leaf::after{content:"";position:absolute;inset:44% 14% 10%;border:2px solid rgba(0,0,0,.14);border-radius:4px}
+.open .leaf.l{transform:rotateY(-105deg)}.open .leaf.r{transform:rotateY(105deg)}
+.wreath{position:absolute;left:50%;top:15%;width:38%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:9px dotted #2c8a55;box-shadow:inset 0 0 0 4px #1e6b40,0 0 0 4px #1e6b40;transition:opacity .4s}
+.plate{position:absolute;left:50%;top:52%;transform:translateX(-50%);background:var(--cream);color:var(--red2);font:italic 26px var(--script);padding:2px 16px;border-radius:6px;box-shadow:0 3px 0 rgba(0,0,0,.2);transition:opacity .4s;white-space:nowrap}
+.open .wreath,.open .plate{opacity:0}
+.door:hover{transform:translateY(-3px)}.door{transition:transform .3s}
+.knock{animation:knock .45s}
+@keyframes knock{20%,60%{transform:rotate(-2deg)}40%,80%{transform:rotate(2deg)}}
+.hint{margin-top:22px;font:600 13px var(--sans);color:#cfe5d8}
+
+/* ---------- Calendario ---------- */
+main{min-height:100%;padding:clamp(28px,5vw,64px) max(4vw,14px) 48px}
+header{text-align:center;max-width:640px;margin:0 auto clamp(24px,4vw,40px)}
+.para{font:600 12px var(--sans);color:var(--gold);letter-spacing:.32em;text-transform:uppercase}
+.name{font:800 clamp(64px,14vw,120px)/.95 var(--sans);letter-spacing:-.03em;margin:4px 0 14px;color:var(--ink)}
+.lead{font-size:17px;color:var(--muted);margin:0 auto;max-width:34em;text-wrap:balance}
+.sign{font:italic 24px var(--script);color:var(--gold);margin-top:6px}
+.grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(96px,11vw);grid-auto-flow:dense;gap:10px}
+.w2{grid-column:span 2}.h2{grid-row:span 2}
+.cell{position:relative;perspective:1000px;border-radius:12px}
+.inside{position:absolute;inset:0;border-radius:12px;background:#140507;box-shadow:inset 0 6px 18px rgba(0,0,0,.7);display:grid;place-items:center;color:var(--gold);font:600 14px var(--sans);text-align:center;padding:8px}
+.inside svg{width:30px;height:30px;display:block;margin:0 auto 4px}
+.tile{position:absolute;inset:0;border:0;border-radius:12px;padding:12px 14px;text-align:left;display:flex;align-items:flex-start;transform-origin:left;transition:transform .9s cubic-bezier(.6,.05,.3,1),box-shadow .3s;box-shadow:0 8px 18px rgba(0,0,0,.35);backface-visibility:hidden}
+.tile .n{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;font-size:clamp(28px,4.2vw,52px);line-height:1}
+.c-red{background:var(--red);color:var(--cream)}
+.c-cream{background:var(--cream);color:var(--red2)}
+.c-wine{background:#4a1018;color:var(--cream)}
+.c-gold{background:linear-gradient(135deg,#f6d77d,var(--gold) 45%,#b9862a);color:#fff}
+.c-gold .n{font-size:clamp(64px,10vw,120px);position:absolute;left:14px;bottom:8px;opacity:.95}
+.c-gold .tag{font-family:var(--sans);letter-spacing:.12em;text-transform:uppercase;font-size:11px!important;background:rgba(255,255,255,.9);color:#8c5d12;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px}
+.c-gold::before,.c-gold::after{content:"";position:absolute;background:rgba(255,255,255,.75)}
+.c-gold::before{left:52%;top:0;bottom:0;width:14px}.c-gold::after{top:52%;left:0;right:0;height:14px}
+.tile:hover{transform:rotateY(-8deg)}
+.cell.opened .tile{transform:rotateY(-108deg);box-shadow:none}
+.cell.locked .tile{cursor:not-allowed}
+.cell.today .tile{box-shadow:0 0 0 3px var(--gold),0 8px 18px rgba(0,0,0,.35)}
+.foot{font-family:var(--sans);text-align:center;color:var(--muted);font-size:14px;margin-top:28px}
+
+/* toast */
+#toast{font-family:var(--sans)!important;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1b2a3f;color:#fff;font-size:14px;font-weight:500;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s;z-index:30;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* carta */
+#modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(10,2,4,.72);opacity:0;visibility:hidden;transition:.35s}
+#modal.show{opacity:1;visibility:visible}
+.card{position:relative;width:min(460px,100%);background:var(--cream);color:#3a1015;border-radius:18px;padding:32px 28px 26px;box-shadow:0 30px 70px rgba(0,0,0,.5);transform:translateY(18px) scale(.97);transition:.4s cubic-bezier(.2,.8,.2,1)}
+#modal.show .card{transform:none}
+.card .day{font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--red2)}
+.card .big{font:800 clamp(26px,6vw,34px)/1.1 var(--sans);letter-spacing:-.02em;color:var(--red);margin:6px 44px 16px 0;text-wrap:balance}
+.card p{font-size:18px;line-height:1.55;margin:0 0 12px}
+.card{max-height:88vh;overflow-y:auto}
+.card ol,.card ul{font-size:17px;line-height:1.5;margin:0 0 12px;padding-left:1.3em}.card li{margin-bottom:8px}.card li::marker{color:var(--red);font-family:var(--sans);font-weight:800}
+.card .quote{font:italic 30px/1.2 var(--script);color:#5a1a22}
+.card.letter{background:#fffaf2 repeating-linear-gradient(transparent 0 31px,#ecd9c9 31px 32px);border-top:10px solid var(--red)}
+.card.letter p,.card.letter li{font-family:var(--script);font-size:22px;line-height:32px}.card.letter ol{padding-left:1.4em}.card.letter li{margin:0}
+.ph{margin:0 0 8px}.ph div{aspect-ratio:4/3;border-radius:10px;border:2px dashed #d9b9ad;display:grid;place-content:center;justify-items:center;gap:6px;color:#9c6a64;font:600 14px var(--sans);background:#f1e2d8}.ph svg{width:36px;height:36px}.ph img,.ph video{width:auto;max-width:100%;max-height:60vh;margin:0 auto;border-radius:10px;display:block;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.ph figcaption{font:italic 20px var(--script);color:#7a3a40;margin-top:8px;text-align:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#1db954;color:#06210f;font:700 15px var(--sans);text-decoration:none;margin-top:4px}
+.ph.code img{max-width:min(280px,100%)}.ph.code figcaption{font:500 14px var(--sans)}
+.song{display:flex;gap:16px;align-items:center;margin:4px 0 14px;font-family:var(--sans)}.song b{font-size:20px}.song span{color:#7a3a40}
+.qr{background:#fff;padding:6px;border-radius:8px;flex:none;line-height:0}.qr img,.qr canvas{width:96px;height:96px}
+.card.vale{background:#fbf3ea}
+.coupon{--n:#fbf3ea;margin:2px 0 6px;animation:tkIn .7s cubic-bezier(.2,.9,.3,1.3) .15s both}
+@keyframes tkIn{from{transform:translateY(16px) rotate(-3deg);opacity:0}}
+.cut{display:flex;align-items:center;gap:8px;color:var(--red);margin:6px 0}.cut svg{width:20px;height:20px;flex:none;transform:rotate(-90deg)}.cut::after{content:"";flex:1;border-top:2px dashed #e9a3a6}
+.tk{position:relative;display:flex;min-height:150px;background:#ffe3e4;border:2.5px solid var(--red);border-radius:18px;overflow:hidden;transition:filter .4s}
+.tk{--s:58px}.tk::before,.tk::after{content:"";position:absolute;left:calc(var(--s) - 12px);width:24px;height:24px;border-radius:50%;background:var(--n);border:2.5px solid var(--red);z-index:2}
+.tk::before{top:-14px}.tk::after{bottom:-14px}
+.stub{position:relative;flex:0 0 var(--s);display:flex;flex-direction:column;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);border-left:2.5px dashed var(--red);font-family:var(--sans);line-height:1}
+.stub span{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#3a1015}.stub b{font-weight:800;font-size:22px;color:var(--red);letter-spacing:.02em;text-transform:uppercase}
+.main{position:relative;flex:1;padding:16px 16px 14px 20px;display:flex;flex-direction:column;gap:2px}
+.main small{font:800 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#3a1015}
+.ct{font:800 clamp(22px,5.4vw,28px)/1.05 var(--sans);color:var(--red);padding-right:76px;text-wrap:balance;text-shadow:2px 2px 0 #fff}
+.main em{font:italic 19px var(--script);color:#7a3a40}
+.meta{margin-top:auto;padding-top:10px}.meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:#fff;border-radius:10px;padding:8px 12px;margin-top:12px;font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:#3a1015}
+.meta i{font-style:normal;color:var(--red)}.meta .no{margin-left:auto;padding-left:12px;border-left:2px dashed #e9a3a6}
+.ico{position:absolute;top:10px;right:10px;width:72px;height:72px;animation:bob 2.6s ease-in-out infinite}.ico svg{width:100%;height:100%}
+@keyframes bob{50%{transform:translateY(-5px) rotate(4deg)}}
+.stamp{position:absolute;left:50%;top:50%;z-index:3;padding:6px 16px;border:4px solid var(--red);border-radius:10px;color:var(--red);background:rgba(255,255,255,.75);font:800 24px var(--sans);text-transform:uppercase;letter-spacing:.06em;transform:translate(-50%,-50%) rotate(-12deg) scale(2.2);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.coupon.used .stamp{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+.coupon.used .tk{filter:saturate(.55)}.coupon.used .ico{animation:none}
+.redeem{width:100%;min-height:46px;margin-top:6px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 15px var(--sans);box-shadow:0 4px 0 var(--red2);transition:transform .15s}
+.redeem:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red2)}
+.coupon.used .redeem{background:#fff;color:var(--red2);box-shadow:inset 0 0 0 2px var(--red)}
+@media(max-width:420px){.tk{--s:48px}.meta{font-size:11px;gap:2px 8px;padding:7px 10px}.main{padding-right:12px}.stub b{font-size:18px}.ico{width:58px;height:58px}.ct{padding-right:58px}}
+.hero{display:grid;place-items:center;height:150px;margin:-4px 0 14px;border-radius:14px;background:radial-gradient(circle at 50% 55%,#ffe3e4 0 34%,transparent 35%),repeating-linear-gradient(45deg,#f9e9df 0 10px,#f6e2d6 10px 20px)}
+.hero svg{width:128px;height:128px;animation:bob 2.8s ease-in-out infinite}
+.card.letter .hero,.card.gold .hero{background:radial-gradient(circle at 50% 55%,#fff 0 34%,transparent 35%)}
+.movie{display:flex;gap:14px;align-items:center;background:var(--wine);color:var(--cream);border-radius:14px;padding:14px 18px 14px 10px;margin:0 0 16px;position:relative;box-shadow:0 10px 24px rgba(42,11,16,.3);animation:tkIn .7s cubic-bezier(.2,.9,.3,1.3) .15s both;background-image:radial-gradient(circle at 0 50%,#fbf3ea 0 11px,transparent 12px),radial-gradient(circle at 100% 50%,#fbf3ea 0 11px,transparent 12px)}
+.card:not(.vale) .movie{background-image:radial-gradient(circle at 0 50%,var(--cream) 0 11px,transparent 12px),radial-gradient(circle at 100% 50%,var(--cream) 0 11px,transparent 12px)}
+.mv-ico{flex:0 0 92px;height:92px;margin-left:8px}.mv-ico svg{width:100%;height:100%;animation:bob 2.6s ease-in-out infinite}
+.mv-t{display:flex;flex-direction:column;gap:2px;font-family:var(--sans);border-left:2px dashed rgba(232,184,74,.5);padding-left:14px}
+.mv-t small{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.mv-t b{font-weight:800;font-size:clamp(20px,5vw,26px);line-height:1.05}
+.stars{color:var(--gold);letter-spacing:.15em;font-size:15px}.mv-t span:last-child{font:italic 18px var(--script);color:var(--muted)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.pick button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--red);background:transparent;color:var(--red2);font:700 15px var(--sans)}.pick button.on{background:var(--red);color:#fff}
+.picked{font-family:var(--sans);font-size:15px!important;color:#7a3a40}
+.check{list-style:none;padding:0!important}.check li{padding-left:30px;position:relative}.check li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border:2px solid var(--red);border-radius:5px}
+.pending{color:#9c6a64;font-style:italic}
+.card .from{font:italic 26px var(--script);color:var(--red2);margin:6px 0 0}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;font-size:26px;color:#7a3a40}
+.x:hover{background:rgba(0,0,0,.06)}
+.card.gold{background:linear-gradient(160deg,#fff6dc,#f6dd9a)}
+
+@media(max-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:84px;gap:8px}.tile{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section id="intro" class="dots intro" aria-label="Entrada">
+  <div>
+    <p class="kicker">Diciembre ha llegado</p>
+    <h1>Adrian te espera dentro</h1>
+    <button class="door" id="door" aria-label="Llamar a la puerta para entrar">
+      <span class="frame"><span class="leaf l"></span><span class="leaf r"></span></span>
+      <span class="wreath"></span>
+      <span class="plate">Mari</span>
+    </button>
+    <p class="hint">Toca la puerta para entrar</p>
+  </div>
+</section>
+
+<main class="dots">
+  <header>
+    <div class="para">Para</div>
+    <h2 class="name">Mari</h2>
+    <p class="lead">Este diciembre, cada mañana tienes una sorpresa: 24 puertas, una por día, para recordarte lo mucho que te quiero.</p>
+    <div class="sign">Con cariño, Adrian</div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mDay">
+  <div class="card" id="card">
+    <button class="x" id="close" aria-label="Cerrar">×</button>
+    <div class="day" id="mDay"></div>
+    <div class="big" id="mNum"></div>
+    <div id="mText"></div>
+    <div class="from">— Adrian</div>
+  </div>
+</div>
+
+<script>
+{
+/* ======= Contenido de cada día ======= */
+const YEAR = 2026;
+const SPOTIFY_SONG = 'https://open.spotify.com/intl-es/track/3YOKeu2skm73rfn4bGPQHz?si=49baae6f36114a43';
+const SPOTIFY_PLAYLIST = 'https://open.spotify.com/playlist/33lnclee8Rn0DW8dkJCoT2?si=lg5gztA1R4eLY73MioMu0g&utm_source=copy-link&pi=upnE6OyARQmkp';
+const cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const photo = (cap, src) => `<figure class="ph">${src ? `<img src="${src}" alt="Foto de Mari y Adrian" loading="lazy">` : `<div>${cam}<span>Foto pendiente</span></div>`}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+const ICON = {
+  drink: `<svg viewBox="0 0 80 80"><ellipse cx="40" cy="74" rx="20" ry="3.5" fill="#000" opacity=".12"/><path d="M47 8l-6 22" stroke="#2a0b10" stroke-width="4" stroke-linecap="round"/><path d="M47 8l9-3" stroke="#2a0b10" stroke-width="4" stroke-linecap="round"/><path d="M20 26h40l-5 42a6 6 0 0 1-6 5H31a6 6 0 0 1-6-5z" fill="#fff" stroke="#b5232b" stroke-width="3"/><path d="M22.5 40h35l-3.6 28a5 5 0 0 1-5 4.5H31a5 5 0 0 1-5-4.5z" fill="#d8323a"/><rect x="17" y="22" width="46" height="8" rx="4" fill="#e8b84a" stroke="#b5232b" stroke-width="3"/><circle cx="33" cy="52" r="2.4" fill="#2a0b10"/><circle cx="47" cy="52" r="2.4" fill="#2a0b10"/><path d="M35 58q5 4 10 0" stroke="#2a0b10" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="29" cy="57" r="2.6" fill="#ff9aa2"/><circle cx="51" cy="57" r="2.6" fill="#ff9aa2"/></svg>`,
+  coin: `<svg viewBox="0 0 80 80"><ellipse cx="40" cy="74" rx="22" ry="3.5" fill="#000" opacity=".12"/><rect x="14" y="10" width="34" height="58" rx="7" fill="#fff" stroke="#b5232b" stroke-width="3"/><rect x="19" y="18" width="24" height="38" rx="3" fill="#d8323a"/><path d="M31 37l-4-4a3 3 0 0 1 4-4 3 3 0 0 1 4 4z" fill="#fff"/><circle cx="31" cy="62" r="2.5" fill="#b5232b"/><circle cx="56" cy="44" r="15" fill="#e8b84a" stroke="#9c6a12" stroke-width="3"/><circle cx="56" cy="44" r="10" fill="none" stroke="#fff3c4" stroke-width="2"/><text x="56" y="49" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="13" fill="#7a4d0a" text-anchor="middle">S/</text><path d="M68 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e8b84a"/></svg>`
+};
+const scis = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg>';
+const coupon = (n, title, note, icon) => `
+  <div class="coupon" data-c="${n}">
+    <div class="cut">${scis}</div>
+    <div class="tk">
+      <div class="stub"><span>Cupón de</span><b>Navidad</b></div>
+      <div class="main">
+        <small>Válido por:</small>
+        <b class="ct">${title}</b>
+        ${note ? `<em>${note}</em>` : ''}
+        <div class="meta"><span><i>De:</i> Adrian</span><span><i>Para:</i> Mari</span><span class="no">N.º 0${String(n).padStart(2,'0')}</span></div>
+        <div class="ico">${ICON[icon]}</div>
+      </div>
+      <div class="stamp">¡Canjeado!</div>
+    </div>
+    <div class="cut">${scis}</div>
+    <button class="redeem">Canjear cupón</button>
+  </div>`;
+const HERO = {
+  star: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#000" opacity=".12"/><polygon points="60.0,14.0 72.9,42.2 103.7,45.8 80.9,66.8 87.0,97.2 60.0,82.0 33.0,97.2 39.1,66.8 16.3,45.8 47.1,42.2" fill="#e8b84a" stroke="#9c6a12" stroke-width="3.5" stroke-linejoin="round"/><circle cx="51" cy="64" r="3" fill="#2a0b10"/><circle cx="69" cy="64" r="3" fill="#2a0b10"/><path d="M54 71q6 6 12 0" stroke="#2a0b10" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="45" cy="70" r="3.5" fill="#ff9aa2"/><circle cx="75" cy="70" r="3.5" fill="#ff9aa2"/><path d="M18 17l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e8b84a"/><path d="M104 24.4l1.6 4.0 4.0 1.6-4.0 1.6-1.6 4.0-1.6-4.0-4.0-1.6 4.0-1.6z" fill="#e8b84a"/><path d="M100 91.1l1.4 3.5 3.5 1.4-3.5 1.4-1.4 3.5-1.4-3.5-3.5-1.4 3.5-1.4z" fill="#e8b84a"/></svg>`,
+  mug: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#000" opacity=".12"/><path d="M48 30q-6-8 0-14M62 30q-6-8 0-14" stroke="#e9a3a6" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M76 20l-3-3a2.5 2.5 0 0 1 3-3 2.5 2.5 0 0 1 3 3z" fill="#d8323a" transform="translate(4 4) scale(1.3)"/><path d="M28 40h60v42a24 24 0 0 1-24 24h-12a24 24 0 0 1-24-24z" fill="#d8323a" stroke="#b5232b" stroke-width="3"/><path d="M88 52h6a12 12 0 0 1 0 24h-6" stroke="#b5232b" stroke-width="6" fill="none"/><rect x="26" y="36" width="64" height="9" rx="4.5" fill="#fff3e6" stroke="#b5232b" stroke-width="3"/><circle cx="49" cy="70" r="3" fill="#fff"/><circle cx="67" cy="70" r="3" fill="#fff"/><path d="M52 77q6 6 12 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="43" cy="76" r="3.5" fill="#ff9aa2"/><circle cx="73" cy="76" r="3.5" fill="#ff9aa2"/></svg>`,
+  popcorn: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#000" opacity=".12"/><circle cx="38" cy="40" r="11" fill="#fff6dc" stroke="#e8b84a" stroke-width="2.5"/><circle cx="54" cy="30" r="12" fill="#fff6dc" stroke="#e8b84a" stroke-width="2.5"/><circle cx="70" cy="32" r="12" fill="#fff6dc" stroke="#e8b84a" stroke-width="2.5"/><circle cx="84" cy="42" r="11" fill="#fff6dc" stroke="#e8b84a" stroke-width="2.5"/><circle cx="46" cy="50" r="10" fill="#fff6dc" stroke="#e8b84a" stroke-width="2.5"/><circle cx="62" cy="46" r="11" fill="#fff6dc" stroke="#e8b84a" stroke-width="2.5"/><circle cx="78" cy="52" r="10" fill="#fff6dc" stroke="#e8b84a" stroke-width="2.5"/><path d="M30 50h60l-8 58H38z" fill="#fff" stroke="#b5232b" stroke-width="3" stroke-linejoin="round"/><path d="M41 50l4 58M57 50v58M73 50l-3 58" stroke="#d8323a" stroke-width="8"/><path d="M30 50h60l-8 58H38z" fill="none" stroke="#b5232b" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  selfie: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#000" opacity=".12"/><rect x="32" y="8" width="56" height="100" rx="12" fill="#fff" stroke="#b5232b" stroke-width="3"/><rect x="38" y="18" width="44" height="76" rx="5" fill="#2a0b10"/><path d="M72 26a9 9 0 1 0 6 14 11 11 0 0 1-6-14z" fill="#e8b84a"/><circle cx="46" cy="30" r="1.3" fill="#fff"/><circle cx="56" cy="24" r="1" fill="#fff"/><circle cx="60" cy="66" r="16" fill="#ffd6c4"/><circle cx="54" cy="62" r="2.4" fill="#2a0b10"/><path d="M63 62h6" stroke="#2a0b10" stroke-width="2.5" stroke-linecap="round"/><path d="M53 70q7 5 14 0" stroke="#2a0b10" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M57 72v5a3 3 0 0 0 6 0v-5z" fill="#d8323a"/><circle cx="60" cy="101" r="3" fill="#b5232b"/><path d="M100 18.4l1.6 4.0 4.0 1.6-4.0 1.6-1.6 4.0-1.6-4.0-4.0-1.6 4.0-1.6z" fill="#e8b84a"/><path d="M20 75.1l1.4 3.5 3.5 1.4-3.5 1.4-1.4 3.5-1.4-3.5-3.5-1.4 3.5-1.4z" fill="#e8b84a"/></svg>`,
+  caral: `<svg viewBox="0 0 120 120"><circle cx="86" cy="32" r="14" fill="#e8b84a"/><g stroke="#e8b84a" stroke-width="3" stroke-linecap="round"><path d="M86 8v6M86 50v6M62 32h6M104 32h6M69 15l4 4M99 45l4 4M103 15l-4 4"/></g><rect x="12" y="96" width="96" height="10" rx="3" fill="#c9926b"/><rect x="22" y="80" width="76" height="16" fill="#e2b07e" stroke="#9c6a3a" stroke-width="2.5"/><rect x="32" y="64" width="56" height="16" fill="#ecc08f" stroke="#9c6a3a" stroke-width="2.5"/><rect x="42" y="48" width="36" height="16" fill="#f3d2a6" stroke="#9c6a3a" stroke-width="2.5"/><rect x="55" y="80" width="10" height="16" fill="#9c6a3a"/><path d="M60 48V36" stroke="#b5232b" stroke-width="2.5"/><path d="M60 36h12l-3 4 3 4H60z" fill="#d8323a"/></svg>`,
+  crown: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#000" opacity=".12"/><path d="M20 44l20 18 20-30 20 30 20-18-8 52H28z" fill="#e8b84a" stroke="#9c6a12" stroke-width="3.5" stroke-linejoin="round"/><rect x="26" y="90" width="68" height="12" rx="4" fill="#d8323a" stroke="#b5232b" stroke-width="3"/><circle cx="20" cy="42" r="5" fill="#d8323a"/><circle cx="60" cy="30" r="5" fill="#d8323a"/><circle cx="100" cy="42" r="5" fill="#d8323a"/><circle cx="44" cy="96" r="3" fill="#fff3c4"/><circle cx="60" cy="96" r="3" fill="#fff3c4"/><circle cx="76" cy="96" r="3" fill="#fff3c4"/><circle cx="51" cy="72" r="3" fill="#2a0b10"/><circle cx="69" cy="72" r="3" fill="#2a0b10"/><path d="M54 79q6 6 12 0" stroke="#2a0b10" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="45" cy="78" r="3.5" fill="#ff9aa2"/><circle cx="75" cy="78" r="3.5" fill="#ff9aa2"/><path d="M16 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#e8b84a"/><path d="M104 10.399999999999999l1.6 4.0 4.0 1.6-4.0 1.6-1.6 4.0-1.6-4.0-4.0-1.6 4.0-1.6z" fill="#e8b84a"/></svg>`,
+  pillow: `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#000" opacity=".12"/><g transform="translate(14 8)"><rect x="50" y="58" width="44" height="40" rx="4" fill="#d8323a" stroke="#b5232b" stroke-width="3"/><path d="M72 58v40M50 76h44" stroke="#e8b84a" stroke-width="6"/><path d="M72 58q-12-12-4-14 6 0 4 14q2-14 10-12 6 4-10 12" fill="#e8b84a" stroke="#9c6a12" stroke-width="2.5"/></g><path d="M14 52q2-14 16-16h48q16 0 18 16l-2 20q-2 10-16 10H32q-14 0-16-10z" fill="#fff6ee" stroke="#b5232b" stroke-width="3" transform="rotate(-6 60 60)"/><circle cx="45" cy="58" r="3" fill="#2a0b10"/><circle cx="63" cy="58" r="3" fill="#2a0b10"/><path d="M48 65q6 6 12 0" stroke="#2a0b10" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="39" cy="64" r="3.5" fill="#ff9aa2"/><circle cx="69" cy="64" r="3.5" fill="#ff9aa2"/><text x="100" y="30" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="28" fill="#d8323a">?</text></svg>`
+};
+const hero = k => `<div class="hero">${HERO[k]}</div>`;
+const DAYS = {
+  1:{t:'Bienvenida', h:`<p>Bienvenida a tu calendario de adviento digital, creado única y personalizadamente para ti, my Cheila Velasquez.</p><p>Hice este calendario para que te entretengas mientras pasan tus días de diciembre y así poder compartirte mi felicidad. Espero que lo disfrutes 🤑</p>`},
+  2:{t:'Una foto para empezar', h:photo('', 'img/d2.jpg')},
+  3:{t:'5 cosas que admiro de ti', s:'letter', h:`<ol><li>La manera incondicional en la que me ayudas en mi trabajo.</li><li>Cómo, a pesar de las adversidades, siempre vuelves al combate.</li><li>Tus inmensas ganas de hacer feliz a las personas que más quieres, algo que pocos logran apreciar.</li><li>Cómo siempre me incluyes en tus círculos sociales (familia y amigos).</li><li>Cómo cuidas a los animalitos y a los niños, es tierno.</li></ol>`},
+  4:{t:'Canción del día', h:`<p>Recordatorio: hoy debes escuchar esta canción, que me recuerda a ti en este momento.</p><figure class="ph code"><img src="img/d4.jpg" alt="Código de Spotify de Pa k, de Alvarito Díaz"><figcaption>Escanéalo desde Spotify: Buscar → ícono de cámara</figcaption></figure><div class="song"><div><b>Pa k</b><br><span>Alvarito Díaz</span></div></div><a class="btn" href="${SPOTIFY_SONG}" target="_blank" rel="noopener">Escuchar en Spotify</a>`},
+  5:{t:'Momento gracioso', h:photo('Un momento que pasamos juntos', 'img/d5.jpg')},
+  6:{t:'Un vale para ti', s:'vale', h:coupon(6, 'La bebida que quieras', '', 'drink')},
+  7:{t:'Para ti, hoy', h:hero('mug')+`<p>Quiero que hoy recuerdes algo que a veces se nos olvida: no tienes que poder con todo, ni tener siempre las respuestas, ni estar bien todos los días.</p><p>Si alguna vez sientes que las cosas no están saliendo como esperabas, que estás cansada, que todo se te junta o simplemente tienes un día en el que no quieres hacer nada, está bien. No tienes que exigirte tanto ni sentir que debes tener todo bajo control.</p>`},
+  8:{t:'Top 5 más absurdos que hemos vivido', h:`<ol><li>Cuando encontramos a Abdiel dormido en el piso.</li><li>Cuando Joel rompió la silla.</li><li>Cuando fuimos a una disco, no tenía DNI, casi no pasamos y terminé pasando con el DNI de Renzo. Justo me robaron ese día :(</li><li>Cuando le revisábamos y toxiqueábamos las redes sociales a Alex jajajaja.</li><li>Cuando de la nada entró una banda colombiana que por poco nos balacea a todos en tu casa.</li></ol>`},
+  9:{t:'Foto antiguaza', h:photo('', 'img/d9.jpg')},
+  10:{t:'Lo más especial de ti', h:hero('star')+`<p class="quote">Tu autenticidad y lo mucho que me haces reír.</p>`},
+  11:{t:'¡Regalazo!', h:`<div class="movie"><div class="mv-ico">${HERO.popcorn}</div><div class="mv-t"><small>Función privada · Admite 1</small><b>El club de la pelea</b><span class="stars">★★★★★</span><span>Recomendada por Adrian</span></div></div><p>Te voy a recomendar ver una peli: <b>El club de la pelea</b>. Buenaza.</p>`},
+  12:{t:'Mini reto', h:hero('selfie')+`<p>Mándame un selfie sacando la lengua, con la luna, las dos juntas.</p>`},
+  13:{t:'Mi recuerdo favorito', h:hero('caral')+`<p>Cuando me llevaron de viaje a Caral en carro y pude disfrutar y conocer con ustedes. De no ser por eso, no habría pasado tan linda experiencia.</p>`},
+  14:{t:'Otro vale', s:'vale', h:coupon(14, 'Un Yape promo', '(estoy agujaza) 😛', 'coin')},
+  15:{t:'Algo de ti que tú misma no reconoces', h:hero('crown')+`<p class="quote">Eres muy inteligente y luchadora.</p><p>Y muy aparte: gran gestora, futura empresaria.</p>`},
+  16:{t:'Una playlist para ti', h:`<p>Dale play cuando quieras.</p><a class="btn" href="${SPOTIFY_PLAYLIST}" target="_blank" rel="noopener">Abrir la playlist en Spotify</a>`},
+  17:{t:'Algo antiguo', h:photo('', 'img/d17.jpg')},
+  18:{t:'Cartita', s:'letter', h:`<p>Esta cartita es especial, tan especial que no cabe en una pantalla.</p><p>Las palabras que van aquí quiero dártelas yo, en persona, mirándote a los ojos.</p><p>Así que ya sabes: la próxima vez que me veas, pídeme tu carta del día 18. Te la estoy guardando con mucho cariño.</p>`},
+  19:{t:'Escoge', h:`<p>Hoy decides tú. ¿Qué prefieres?</p><div class="pick"><button data-p="Salida">Salida</button><button data-p="Peli">Peli</button><button data-p="Pequeño regalo">Pequeño regalo</button></div><p class="picked" id="picked"></p>`},
+  20:{t:'Cosas que deberíamos hacer juntos en 2027', h:`<ul class="check"><li>Viajar</li><li>Ahorrar dinero para volver a viajar</li><li>Comprar algo que nos sirva a los dos</li><li>Leer un libro</li><li>Ir al malecón en scooters</li></ul>`},
+  21:{t:'Carta de agradecimiento', s:'letter', h:`<p>Para Mari:</p><p>En verdad no tengo límite de palabras para agradecerte todo lo vivido hasta el día de hoy. Gracias por todo: conciertos, salidas, acompañamientos nocturnos, vinitos, comidas, risas y una lista sin fin de cosas que he vivido, que me han dado la felicidad que me hace compartir contigo este calendario.</p>`},
+  22:{t:'Nuestras cosas', h:`<figure class="ph"><div>${cam}<span>Video pendiente</span></div></figure>`},
+  23:{t:'Pista', h:hero('pillow')+`<p class="quote">Revisa debajo de tu almohada.</p>`},
+  24:{t:'Feliz Navidad ❤️', h:`<p>Si llegaste hasta aquí, significa que abriste cada una de las casillas que preparé para ti, y espero que en cada una hayas encontrado al menos una razón para sonreír.</p><p>Ya prácticamente mañana es Navidad, así que espero poder pasar aunque sea un minuto contigo, porque el mejor regalo es tu compañía.</p>`}
+};
+/* =================================================== */
+
+const LAYOUT = [ // [día, color, tamaño]
+  [7,'cream',''],[15,'wine',''],[1,'red','w2 h2'],[22,'cream','w2'],
+  [24,'gold','w2 h2'],[10,'red',''],[4,'cream',''],[9,'red','w2'],
+  [20,'wine',''],[13,'cream','h2'],[18,'cream',''],[2,'red',''],
+  [16,'cream',''],[11,'red','w2'],[5,'wine',''],[19,'red',''],
+  [3,'cream','w2'],[23,'red',''],[8,'wine','h2'],[14,'cream',''],
+  [6,'red',''],[21,'cream','w2'],[12,'wine',''],[17,'red','']
+];
+
+const preview = location.hash === '#preview';
+const now = new Date();
+const isOpenable = d => preview || now >= new Date(YEAR, 11, d);
+const isToday = d => now.getFullYear() === YEAR && now.getMonth() === 11 && now.getDate() === d;
+
+let opened = new Set();
+try { opened = new Set(JSON.parse(localStorage.getItem('adviento-mari') || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem('adviento-mari', JSON.stringify([...opened])); } catch (e) {} };
+
+const heart = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6l1 1.4 1-1.4C14 6.1 15.6 5 17.6 5 21 5 23 8.4 21.6 11.7 19.5 16.4 12 21 12 21z"/></svg>';
+const grid = document.getElementById('grid');
+grid.innerHTML = LAYOUT.map(([d, c, s]) => `
+  <div class="cell ${s} ${opened.has(d) ? 'opened' : ''} ${isOpenable(d) ? '' : 'locked'} ${isToday(d) ? 'today' : ''}" data-d="${d}">
+    <div class="inside">${heart}Día ${d}</div>
+    <button class="tile c-${c}" aria-label="Puerta del ${d} de diciembre">
+      ${c === 'gold' ? '<span class="tag">El gran día</span>' : ''}<span class="n">${d}</span>
+    </button>
+  </div>`).join('');
+
+const foot = document.getElementById('foot');
+const count = LAYOUT.filter(([d]) => isOpenable(d)).length;
+foot.textContent = count === 0 ? 'La primera puerta se abre el 1 de diciembre.'
+  : count < 24 ? `Puertas disponibles: ${count} de 24. Mañana hay otra.` : 'Todas las puertas están abiertas. Feliz Navidad.';
+
+const toast = document.getElementById('toast');
+let tt;
+const say = t => { toast.textContent = t; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 2400); };
+
+const modal = document.getElementById('modal'), card = document.getElementById('card');
+const show = d => {
+  const D = DAYS[d] || {t:'', h:''};
+  document.getElementById('mDay').textContent = d === 24 ? 'El gran día · 24 de diciembre' : `${d} de diciembre`;
+  document.getElementById('mNum').textContent = D.t;
+  document.getElementById('mText').innerHTML = D.h;
+  card.className = 'card' + (d === 24 ? ' gold' : '') + (D.s ? ' ' + D.s : '');
+  card.scrollTop = 0;
+  const cp = document.querySelector('#mText .coupon');
+  if (cp) {
+    const k = 'adviento-mari-cupon-' + d, btn = cp.querySelector('.redeem');
+    const set = on => { cp.classList.toggle('used', on); btn.textContent = on ? 'Canjeado · toca para deshacer' : 'Canjear cupón'; };
+    let used = false; try { used = localStorage.getItem(k) === '1'; } catch (e) {}
+    set(used);
+    btn.addEventListener('click', () => { used = !used; set(used); try { localStorage.setItem(k, used ? '1' : '0'); } catch (e) {} });
+  }
+  if (d === 19) {
+    let pk = ''; try { pk = localStorage.getItem('adviento-mari-19') || ''; } catch (e) {}
+    const mark = v => { document.querySelectorAll('.pick button').forEach(b => b.classList.toggle('on', b.dataset.p === v)); document.getElementById('picked').textContent = v ? `Elegiste: ${v}. Avísale a Adrian 😉` : ''; };
+    mark(pk);
+    document.querySelector('.pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mark(b.dataset.p); try { localStorage.setItem('adviento-mari-19', b.dataset.p); } catch (e) {} });
+  }
+  modal.classList.add('show');
+  document.getElementById('close').focus();
+};
+const hide = () => modal.classList.remove('show');
+document.getElementById('close').addEventListener('click', hide);
+modal.addEventListener('click', e => { if (e.target === modal) hide(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+
+grid.addEventListener('click', e => {
+  const cell = e.target.closest('.cell'); if (!cell) return;
+  const d = +cell.dataset.d;
+  if (!isOpenable(d)) { say(`Esta puerta se abre el ${d} de diciembre.`); return; }
+  if (cell.classList.contains('opened')) { show(d); return; }
+  cell.classList.add('opened'); opened.add(d); save();
+  setTimeout(() => show(d), 650);
+});
+
+const intro = document.getElementById('intro'), door = document.getElementById('door');
+let knocks = 0;
+door.addEventListener('click', () => {
+  knocks++;
+  door.classList.remove('knock'); void door.offsetWidth; door.classList.add('knock');
+  if (knocks >= 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    door.classList.add('open'); intro.classList.add('gone');
+  } else {
+    document.querySelector('.hint').textContent = 'Una vez más…';
+  }
+});
+}
+</script>
+</body>
+</html>
